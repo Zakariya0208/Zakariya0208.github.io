@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVerse</title>
+
+<script>
+// Fallback graphic if an external image fails to load
+function setFallbackImage(img, title, color1, color2, genre) {
+    img.onerror = null;
+    const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${color1}"/>
+                <stop offset="100%" stop-color="${color2}"/>
+            </linearGradient>
+        </defs>
+        <rect width="600" height="400" fill="url(#bg)"/>
+        <circle cx="520" cy="70" r="130" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="80" cy="340" r="100" fill="rgba(0,0,0,0.18)"/>
+        <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="36" font-weight="bold">${title}</text>
+        <text x="50%" y="63%" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Segoe UI, sans-serif" font-size="16" letter-spacing="3">${genre}</text>
+    </svg>`;
+    img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.trim());
+}
+</script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#0d0d0d;
+    color:white;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:#111;
+    border-bottom:1px solid #222;
+    position:sticky;
+    top:0;
+    z-index:500;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.nav-links{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.nav-links button{
+    background:none;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-size:15px;
+    padding-bottom:4px;
+    border-bottom:2px solid transparent;
+    transition:0.2s;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.nav-links button:hover,
+.nav-links button.active{
+    color:#28a7ff;
+    border-bottom-color:#28a7ff;
+}
+
+.nav-pill-tag{
+    background:#ff4757;
+    color:white;
+    font-size:10px;
+    font-weight:700;
+    padding:2px 6px;
+    border-radius:10px;
+    text-transform:uppercase;
+}
+
+.nav-pill-tag.blue{
+    background:#28a7ff;
+}
+
+.right-side{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.search{
+    padding:10px 15px;
+    width:220px;
+    border:none;
+    border-radius:25px;
+    background:#222;
+    color:white;
+    outline:none;
+}
+
+/* Header Cart & Wishlist Buttons */
+.icon-btn{
+    position:relative;
+    background:#1c1c1c;
+    color:white;
+    border:1px solid #2c2c2c;
+    padding:9px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:0.2s;
+}
+
+.icon-btn:hover{
+    border-color:#28a7ff;
+    color:#28a7ff;
+}
+
+.badge{
+    background:#28a7ff;
+    color:white;
+    font-size:11px;
+    font-weight:bold;
+    padding:2px 6px;
+    border-radius:12px;
+    min-width:20px;
+    text-align:center;
+}
+
+.badge.wish-badge{
+    background:#ff4757;
+}
+
+.sign-btn{
+    background:#28a7ff;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.sign-btn:hover{
+    background:#1594f0;
+}
+
+/* Page Views */
+.page-section{
+    display:none;
+    animation:fadeIn 0.25s ease;
+}
+
+.page-section.active{
+    display:block;
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+.hero{
+    width:85%;
+    margin:40px auto;
+    background:
+        url('https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93') center/cover no-repeat,
+        linear-gradient(135deg, #1b1464 0%, #28a7ff 55%, #00d2ff 100%);
+    height:500px;
+    border-radius:20px;
+    overflow:hidden;
+    position:relative;
+}
+
+.overlay{
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    flex-direction:column;
+    justify-content:end;
+    padding:40px;
+}
+
+.overlay h1{
+    font-size:50px;
+    margin-bottom:15px;
+}
+
+.overlay p{
+    max-width:500px;
+    line-height:1.6;
+}
+
+.hero-actions{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.play-btn{
+    width:180px;
+    padding:15px;
+    border:none;
+    background:white;
+    color:black;
+    font-weight:bold;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+    text-decoration:none;
+    text-align:center;
+    display:inline-block;
+}
+
+.play-btn:hover{
+    background:#28a7ff;
+    color:white;
+}
+
+.hero-wish-btn{
+    padding:15px 20px;
+    border:1px solid rgba(255,255,255,0.4);
+    background:rgba(0,0,0,0.45);
+    color:white;
+    font-weight:bold;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.hero-wish-btn:hover{
+    background:rgba(255,71,87,0.85);
+    border-color:#ff4757;
+}
+
+.section-header{
+    width:85%;
+    margin:30px auto 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.section-title{
+    width:85%;
+    margin:30px auto 20px;
+    font-size:32px;
+}
+
+.section-header .section-title{
+    width:auto;
+    margin:0;
+}
+
+/* Category Filter Pills */
+.filter-bar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.filter-btn{
+    background:#1c1c1c;
+    color:#ccc;
+    border:1px solid #2c2c2c;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active{
+    background:#28a7ff;
+    color:white;
+    border-color:#28a7ff;
+}
+
+.games{
+    width:85%;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:25px;
+    margin-bottom:50px;
+}
+
+.card{
+    background:#151515;
+    border-radius:15px;
+    overflow:hidden;
+    transition:0.3s;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+}
+
+.card:hover{
+    transform:translateY(-6px);
+}
+
+.card.featured-card{
+    border:1px solid rgba(255, 45, 149, 0.65);
+    box-shadow:0 0 20px rgba(255, 45, 149, 0.22);
+}
+
+.card img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+    display:block;
+    background:#222;
+}
+
+.card-body{
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+    flex-grow:1;
+    justify-content:space-between;
+}
+
+.genre-label{
+    font-size:12px;
+    color:#28a7ff;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:5px;
+}
+
+.card-title-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+.card-body h3{
+    margin-bottom:0;
+}
+
+.price-tag{
+    font-weight:700;
+    font-size:15px;
+    color:#4cd137;
+    white-space:nowrap;
+}
+
+.old-price{
+    text-decoration:line-through;
+    color:#888;
+    font-size:13px;
+    margin-right:6px;
+}
+
+.discount-badge{
+    position:absolute;
+    top:12px;
+    right:12px;
+    background:#ff4757;
+    color:white;
+    font-weight:700;
+    font-size:12px;
+    padding:5px 10px;
+    border-radius:8px;
+}
+
+.new-badge{
+    position:absolute;
+    top:12px;
+    left:12px;
+    background:linear-gradient(135deg, #ff2d95, #ff8c00);
+    color:white;
+    font-weight:800;
+    font-size:11px;
+    letter-spacing:1px;
+    padding:5px 10px;
+    border-radius:8px;
+    text-transform:uppercase;
+    box-shadow:0 4px 12px rgba(0,0,0,0.4);
+}
+
+.card-body p{
+    color:#aaa;
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:10px;
+}
+
+/* Card Action Buttons */
+.card-footer-btns{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:12px;
+}
+
+.card-play-btn{
+    display:block;
+    width:100%;
+    padding:10px;
+    background:white;
+    color:#111;
+    text-align:center;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:700;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.card-play-btn:hover{
+    background:#28a7ff;
+    color:white;
+}
+
+.card-actions{
+    display:flex;
+    gap:8px;
+}
+
+.card-body .cart-btn{
+    flex:1;
+    padding:11px;
+    background:#28a7ff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.2s;
+}
+
+.card-body .cart-btn:hover{
+    background:#1594f0;
+}
+
+.card-body .cart-btn.in-cart{
+    background:#2ecc71;
+}
+
+.card-body .wish-btn{
+    width:44px;
+    padding:10px 0;
+    background:#242424;
+    color:#ccc;
+    border:1px solid #333;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:18px;
+    line-height:1;
+    transition:0.2s;
+}
+
+.card-body .wish-btn:hover{
+    border-color:#ff4757;
+    color:#ff4757;
+}
+
+.card-body .wish-btn.active{
+    background:#ff4757;
+    border-color:#ff4757;
+    color:white;
+}
+
+.card-body button.news-btn{
+    margin-top:10px;
+    width:100%;
+    padding:12px;
+    background:#28a7ff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.card-body button.news-btn:hover{
+    background:#1594f0;
+}
+
+/* News Badge */
+.tag{
+    display:inline-block;
+    background:#28a7ff22;
+    color:#28a7ff;
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:10px;
+    width:fit-content;
+}
+
+/* Gallery Grid */
+.gallery-grid{
+    width:85%;
+    margin:0 auto 50px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+.gallery-item{
+    border-radius:15px;
+    overflow:hidden;
+    cursor:pointer;
+    position:relative;
+    background:#151515;
+}
+
+.gallery-item img{
+    width:100%;
+    height:230px;
+    object-fit:cover;
+    display:block;
+    transition:0.3s;
+}
+
+.gallery-item:hover img{
+    transform:scale(1.05);
+}
+
+.gallery-caption{
+    padding:12px 15px;
+    font-weight:600;
+}
+
+/* Top Games Leaderboard */
+.leaderboard{
+    width:85%;
+    margin:0 auto 50px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.rank-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#151515;
+    padding:18px 25px;
+    border-radius:14px;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.rank-left{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.rank-num{
+    font-size:28px;
+    font-weight:bold;
+    color:#28a7ff;
+    width:40px;
+}
+
+.rank-row img{
+    width:90px;
+    height:60px;
+    object-fit:cover;
+    border-radius:8px;
+}
+
+.rank-meta{
+    color:#aaa;
+    font-size:14px;
+    margin-top:4px;
+}
+
+.rank-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.rank-play-btn{
+    padding:10px 18px;
+    background:white;
+    color:#111;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:700;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.rank-play-btn:hover{
+    background:#28a7ff;
+    color:white;
+}
+
+.rank-btn{
+    padding:10px 20px;
+    background:#28a7ff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.rank-btn:hover{
+    background:#1594f0;
+}
+
+.rank-wish-btn{
+    padding:9px 13px;
+    background:#242424;
+    color:#ccc;
+    border:1px solid #333;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.rank-wish-btn.active{
+    background:#ff4757;
+    border-color:#ff4757;
+    color:white;
+}
+
+/* Deals Page Styles */
+.deal-banner{
+    width:85%;
+    margin:30px auto;
+    background:linear-gradient(135deg, #1b1464 0%, #28a7ff 100%);
+    padding:30px 35px;
+    border-radius:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.deal-banner h2{
+    font-size:28px;
+    margin-bottom:8px;
+    color:white;
+}
+
+.deal-banner p{
+    color:rgba(255,255,255,0.9);
+    font-size:15px;
+}
+
+.promo-box{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:rgba(0,0,0,0.35);
+    padding:12px 18px;
+    border-radius:12px;
+    flex-wrap:wrap;
+}
+
+.promo-code{
+    font-family:monospace;
+    font-size:18px;
+    font-weight:bold;
+    letter-spacing:2px;
+    color:#fcee0a;
+}
+
+.promo-apply-btn{
+    background:white;
+    color:#111;
+    border:none;
+    padding:10px 16px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.promo-apply-btn:hover{
+    background:#4cd137;
+    color:white;
+}
+
+/* Library Progress Bar */
+.install-bar-wrap{
+    width:100%;
+    height:8px;
+    background:#2a2a2a;
+    border-radius:6px;
+    overflow:hidden;
+    margin:10px 0;
+    display:none;
+}
+
+.install-bar-fill{
+    height:100%;
+    width:0%;
+    background:#28a7ff;
+    transition:width 0.2s;
+}
+
+/* Community Page Styles */
+.community-layout{
+    width:85%;
+    margin:0 auto 50px;
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:25px;
+}
+
+@media (max-width: 850px){
+    .community-layout{
+        grid-template-columns:1fr;
+    }
+}
+
+.community-box{
+    background:#151515;
+    padding:25px;
+    border-radius:15px;
+}
+
+.community-box h3{
+    margin-bottom:15px;
+    color:#28a7ff;
+}
+
+.post-composer{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:25px;
+}
+
+.post-composer input,
+.post-composer textarea{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#222;
+    color:white;
+    outline:none;
+}
+
+.post-composer button{
+    align-self:flex-end;
+    padding:10px 22px;
+    background:#28a7ff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.post-item{
+    background:#1f1f1f;
+    padding:16px;
+    border-radius:12px;
+    margin-bottom:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+}
+
+.post-author{
+    font-size:13px;
+    color:#28a7ff;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.post-text{
+    color:#ddd;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.upvote-btn{
+    background:#2a2a2a;
+    color:white;
+    border:1px solid #3a3a3a;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    min-width:60px;
+    transition:0.2s;
+}
+
+.upvote-btn.voted{
+    background:#28a7ff;
+    border-color:#28a7ff;
+}
+
+.poll-option{
+    background:#222;
+    padding:12px 14px;
+    border-radius:10px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.poll-option:hover{
+    background:#2b2b2b;
+}
+
+.poll-option-header{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:6px;
+}
+
+.poll-bar{
+    height:6px;
+    background:#333;
+    border-radius:4px;
+    overflow:hidden;
+}
+
+.poll-fill{
+    height:100%;
+    background:#28a7ff;
+    transition:width 0.3s ease;
+}
+
+/* About Us */
+.about-container{
+    width:85%;
+    margin:0 auto 50px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:25px;
+}
+
+.about-box{
+    background:#151515;
+    padding:30px;
+    border-radius:15px;
+}
+
+.about-box h3{
+    font-size:24px;
+    margin-bottom:15px;
+    color:#28a7ff;
+}
+
+.about-box p{
+    line-height:1.7;
+    color:#ccc;
+    margin-bottom:15px;
+}
+
+.about-form input,
+.about-form textarea{
+    width:100%;
+    padding:12px;
+    margin-bottom:12px;
+    border:none;
+    border-radius:8px;
+    background:#222;
+    color:white;
+    outline:none;
+}
+
+.about-form button{
+    width:100%;
+    padding:12px;
+    background:#28a7ff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* Modals (Sign In, Cart, Wishlist & Lightbox) */
+.modal-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.75);
+    z-index:2000;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.modal-backdrop.open{
+    display:flex;
+}
+
+.modal-box{
+    background:#181818;
+    padding:30px;
+    border-radius:16px;
+    width:100%;
+    max-width:420px;
+    max-height:85vh;
+    overflow-y:auto;
+    position:relative;
+}
+
+.modal-box.wide-modal{
+    max-width:520px;
+}
+
+.modal-box h2{
+    margin-bottom:20px;
+}
+
+.modal-box input{
+    width:100%;
+    padding:12px;
+    margin-bottom:14px;
+    border:none;
+    border-radius:8px;
+    background:#252525;
+    color:white;
+    outline:none;
+}
+
+.modal-box button.submit-btn{
+    width:100%;
+    padding:12px;
+    background:#28a7ff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:15px;
+}
+
+.close-modal{
+    position:absolute;
+    top:15px;
+    right:18px;
+    background:none;
+    border:none;
+    color:#aaa;
+    font-size:24px;
+    cursor:pointer;
+}
+
+.close-modal:hover{
+    color:white;
+}
+
+/* Cart & Wishlist Modal Items */
+.drawer-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.drawer-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:#222;
+    padding:10px 12px;
+    border-radius:10px;
+}
+
+.drawer-item-info{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.drawer-item img{
+    width:60px;
+    height:42px;
+    object-fit:cover;
+    border-radius:6px;
+}
+
+.drawer-item h4{
+    font-size:15px;
+    margin-bottom:2px;
+}
+
+.drawer-item span{
+    font-size:13px;
+    color:#4cd137;
+    font-weight:600;
+}
+
+.drawer-item-btns{
+    display:flex;
+    gap:6px;
+}
+
+.mini-btn{
+    padding:6px 10px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:600;
+}
+
+.mini-btn.move-btn{
+    background:#28a7ff;
+    color:white;
+}
+
+.mini-btn.remove-btn{
+    background:#ff4757;
+    color:white;
+}
+
+.empty-msg{
+    color:#888;
+    text-align:center;
+    padding:25px 0;
+}
+
+.cart-summary{
+    border-top:1px solid #2e2e2e;
+    padding-top:15px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.cart-total-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.cart-footer-btns{
+    display:flex;
+    gap:10px;
+}
+
+.clear-btn{
+    padding:12px 16px;
+    background:#333;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.clear-btn:hover{
+    background:#444;
+}
+
+#lightboxImg{
+    max-width:90vw;
+    max-height:85vh;
+    border-radius:12px;
+}
+
+/* Toast Notification */
+.toast{
+    position:fixed;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:#1e1e1e;
+    color:white;
+    border:1px solid #28a7ff;
+    padding:12px 22px;
+    border-radius:10px;
+    font-weight:600;
+    z-index:3000;
+    opacity:0;
+    transition:0.3s ease;
+    pointer-events:none;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+}
+
+.theme-toggle{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    padding:15px;
+    border:none;
+    border-radius:50%;
+    background:#28a7ff;
+    color:white;
+    cursor:pointer;
+    z-index: 1000;
+}
+
+/* ================= FOOTER & SOCIALS ================= */
+footer{
+    background:#111;
+    border-top:1px solid #222;
+    padding:40px 0 25px;
+    margin-top:60px;
+}
+
+.footer-content{
+    width:85%;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.footer-brand h3{
+    font-size:24px;
+    margin-bottom:6px;
+}
+
+.footer-brand p{
+    color:#888;
+    font-size:14px;
+}
+
+.social-links{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.social-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 16px;
+    background:#1c1c1c;
+    color:white;
+    text-decoration:none;
+    border:1px solid #2c2c2c;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:600;
+    transition:0.2s ease;
+}
+
+.social-btn svg{
+    width:18px;
+    height:18px;
+    fill:currentColor;
+}
+
+.social-btn:hover{
+    transform:translateY(-3px);
+}
+
+.social-btn.x:hover{
+    border-color:#ffffff;
+    background:#000000;
+    color:#ffffff;
+}
+
+.social-btn.instagram:hover{
+    border-color:#e1306c;
+    background:#e1306c;
+    color:#ffffff;
+}
+
+.social-btn.discord:hover{
+    border-color:#5865f2;
+    background:#5865f2;
+    color:#ffffff;
+}
+
+.social-btn.twitch:hover{
+    border-color:#9146ff;
+    background:#9146ff;
+    color:#ffffff;
+}
+
+.footer-bottom{
+    width:85%;
+    margin:25px auto 0;
+    padding-top:18px;
+    border-top:1px solid #222;
+    text-align:center;
+    color:#777;
+    font-size:13px;
+}
+
+/* Light Mode */
+.light-mode{
+    background:#f5f5f5;
+    color:black;
+}
+
+.light-mode header{
+    background:white;
+    border-bottom-color:#ddd;
+}
+
+.light-mode .icon-btn{
+    background:#f0f0f0;
+    color:black;
+    border-color:#ddd;
+}
+
+.light-mode .card,
+.light-mode .gallery-item,
+.light-mode .rank-row,
+.light-mode .about-box,
+.light-mode .community-box,
+.light-mode .modal-box{
+    background:white;
+    color:black;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.light-mode .card-play-btn,
+.light-mode .rank-play-btn{
+    background:#111;
+    color:white;
+}
+
+.light-mode .card-play-btn:hover,
+.light-mode .rank-play-btn:hover{
+    background:#28a7ff;
+    color:white;
+}
+
+.light-mode .drawer-item,
+.light-mode .post-item,
+.light-mode .poll-option{
+    background:#f2f2f2;
+    color:black;
+}
+
+.light-mode .post-text{
+    color:#333;
+}
+
+.light-mode .card-body .wish-btn,
+.light-mode .rank-wish-btn{
+    background:#f0f0f0;
+    color:#555;
+    border-color:#ddd;
+}
+
+.light-mode .card-body .wish-btn.active,
+.light-mode .rank-wish-btn.active{
+    background:#ff4757;
+    color:white;
+    border-color:#ff4757;
+}
+
+.light-mode .filter-btn{
+    background:#e9e9e9;
+    color:#333;
+    border-color:#ddd;
+}
+
+.light-mode .filter-btn.active,
+.light-mode .filter-btn:hover{
+    background:#28a7ff;
+    color:white;
+    border-color:#28a7ff;
+}
+
+.light-mode .card-body p,
+.light-mode .rank-meta,
+.light-mode .about-box p{
+    color:#555;
+}
+
+.light-mode .nav-links button{
+    color:black;
+}
+
+.light-mode .nav-links button:hover,
+.light-mode .nav-links button.active{
+    color:#28a7ff;
+}
+
+.light-mode .search,
+.light-mode .about-form input,
+.light-mode .about-form textarea,
+.light-mode .post-composer input,
+.light-mode .post-composer textarea,
+.light-mode .modal-box input{
+    background:#e9e9e9;
+    color:black;
+}
+
+.light-mode .cart-summary{
+    border-top-color:#ddd;
+}
+
+.light-mode footer{
+    background:white;
+    border-top-color:#ddd;
+}
+
+.light-mode .footer-brand p,
+.light-mode .footer-bottom{
+    color:#666;
+}
+
+.light-mode .footer-bottom{
+    border-top-color:#ddd;
+}
+
+.light-mode .social-btn{
+    background:#f0f0f0;
+    color:#222;
+    border-color:#ddd;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo" onclick="openPage('store')">GAME Z</div>
+
+    <div class="nav-links">
+        <button id="nav-store" class="active" onclick="openPage('store')">Store</button>
+        <button id="nav-news" onclick="openPage('news')">News</button>
+        <button id="nav-gallery" onclick="openPage('gallery')">Gallery</button>
+        <button id="nav-top" onclick="openPage('top')">Top Games</button>
+        <button id="nav-about" onclick="openPage('about')">About Us</button>
+        <button id="nav-deals" onclick="openPage('deals')">Deals <span class="nav-pill-tag">Hot</span></button>
+        <button id="nav-library" onclick="openPage('library')">Library <span class="nav-pill-tag blue" id="libraryCount">1</span></button>
+        <button id="nav-community" onclick="openPage('community')">Community</button>
+    </div>
+
+    <div class="right-side">
+        <input type="text" class="search" id="searchInput" placeholder="Search games...">
+        <button class="icon-btn" onclick="openWishlistModal()" title="Wishlist">
+            ♥ <span class="badge wish-badge" id="wishlistCount">0</span>
+        </button>
+        <button class="icon-btn" onclick="openCartModal()" title="Shopping Cart">
+            🛒 <span class="badge" id="cartCount">0</span>
+        </button>
+        <button class="sign-btn" id="signBtn" onclick="openSignInModal()">Sign In</button>
+    </div>
+</header>
+
+<!-- ================= STORE PAGE ================= -->
+<main id="page-store" class="page-section active">
+    <section class="hero">
+        <div class="overlay">
+            <h1>Fortnite</h1>
+            <p>Jump into the biggest battle royale and find that token!</p>
+            <div class="hero-actions">
+                <a href="https://www.fortnite.com/" target="_blank" rel="noopener noreferrer" class="play-btn">Play</a>
+                <button class="hero-wish-btn" onclick="addToCart('Fortnite', 0, 'https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93')">Add to Cart (Free)</button>
+                <button class="hero-wish-btn" onclick="toggleWishlist('Fortnite', 0, 'https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93')">♡ Wishlist</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-header">
+        <h2 class="section-title">Trending Games</h2>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">All</button>
+            <button class="filter-btn" onclick="filterCategory('shooter', this)">Shooters</button>
+            <button class="filter-btn" onclick="filterCategory('action-rpg', this)">Action & RPG</button>
+            <button class="filter-btn" onclick="filterCategory('sports-racing', this)">Sports & Racing</button>
+            <button class="filter-btn" onclick="filterCategory('sandbox-party', this)">Sandbox & Party</button>
+        </div>
+    </div>
+
+    <div class="games" id="gameContainer">
+        <!-- NEW: Grand Theft Auto VI -->
+        <div class="card featured-card" data-category="action-rpg" data-game="Grand Theft Auto VI" data-price="69.99">
+            <span class="new-badge">NEW RELEASE</span>
+            <img
+                src="https://media-rockstargames-com.akamaized.net/mfe6/prod/__common/img/71d4d17edcd49703a5ea446cc0e588e6.jpg"
+                alt="Grand Theft Auto VI"
+                onerror="setFallbackImage(this, 'GTA VI', '#ff2d95', '#ff8c00', 'VICE CITY • OPEN WORLD')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Open World • Crime Action</div>
+                    <div class="card-title-row">
+                        <h3>Grand Theft Auto VI</h3>
+                        <span class="price-tag">$69.99</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Grand Theft Auto VI" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Grand Theft Auto VI" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sandbox & Party -->
+        <div class="card" data-category="sandbox-party" data-game="Minecraft" data-price="29.99">
+            <img
+                src="https://image.api.playstation.com/vulcan/ap/rnd/202407/0401/670c294ded3baf4fa11068db2ec6758c63f7daeb266a35a1.png"
+                alt="Minecraft"
+                onerror="setFallbackImage(this, 'MINECRAFT', '#2e7d32', '#1b5e20', 'SANDBOX • SURVIVAL')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Sandbox • Survival</div>
+                    <div class="card-title-row">
+                        <h3>Minecraft</h3>
+                        <span class="price-tag">$29.99</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://www.minecraft.net/" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Minecraft" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Minecraft" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shooter -->
+        <div class="card" data-category="shooter" data-game="Fortnite" data-price="0">
+            <img
+                src="https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93"
+                alt="Fortnite"
+                onerror="setFallbackImage(this, 'FORTNITE', '#6a11cb', '#2575fc', 'BATTLE ROYALE')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Battle Royale</div>
+                    <div class="card-title-row">
+                        <h3>Fortnite</h3>
+                        <span class="price-tag">Free</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://www.fortnite.com/" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Fortnite" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Fortnite" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sandbox & Party -->
+        <div class="card" data-category="sandbox-party" data-game="Roblox" data-price="0">
+            <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGCtCYJezx-5ejrJztkpwkz18h-YzkeO_RRdQp4Of0fglso981stT5q5M&s=10"
+                alt="Roblox"
+                onerror="setFallbackImage(this, 'ROBLOX', '#e53935', '#212121', 'ONLINE PLATFORM')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Online Platform</div>
+                    <div class="card-title-row">
+                        <h3>Roblox</h3>
+                        <span class="price-tag">Free</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://www.roblox.com/" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Roblox" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Roblox" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action & RPG -->
+        <div class="card" data-category="action-rpg" data-game="Grand Theft Auto V" data-price="29.99">
+            <img
+                src="https://media.rockstargames.com/rockstargames/img/global/news/upload/actual_1364906194.jpg"
+                alt="Grand Theft Auto V"
+                onerror="setFallbackImage(this, 'GTA V', '#f57f17', '#1b5e20', 'OPEN WORLD')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Open World • Action</div>
+                    <div class="card-title-row">
+                        <h3>Grand Theft Auto V</h3>
+                        <span class="price-tag">$29.99</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://www.rockstargames.com/gta-v" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Grand Theft Auto V" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Grand Theft Auto V" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action & RPG -->
+        <div class="card" data-category="action-rpg" data-game="Elden Ring" data-price="59.99">
+            <img
+                src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg"
+                alt="Elden Ring"
+                onerror="setFallbackImage(this, 'ELDEN RING', '#8d6e63', '#212121', 'ACTION RPG')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Action RPG</div>
+                    <div class="card-title-row">
+                        <h3>Elden Ring</h3>
+                        <span class="price-tag">$59.99</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://en.bandainamcoent.eu/elden-ring/elden-ring" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Elden Ring" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Elden Ring" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shooter -->
+        <div class="card" data-category="shooter" data-game="Valorant" data-price="0">
+            <img
+                src="https://stanforddaily.com/wp-content/uploads/2020/08/image-2.png"
+                alt="Valorant"
+                onerror="setFallbackImage(this, 'VALORANT', '#ff4655', '#0f1923', 'TACTICAL SHOOTER')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Tactical Shooter</div>
+                    <div class="card-title-row">
+                        <h3>Valorant</h3>
+                        <span class="price-tag">Free</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://playvalorant.com/" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Valorant" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Valorant" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sports & Racing -->
+        <div class="card" data-category="sports-racing" data-game="Forza Horizon 5" data-price="59.99">
+            <img
+                src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg"
+                alt="Forza Horizon 5"
+                onerror="setFallbackImage(this, 'FORZA HORIZON 5', '#ff6f00', '#ad1457', 'OPEN WORLD RACING')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Open World Racing</div>
+                    <div class="card-title-row">
+                        <h3>Forza Horizon 5</h3>
+                        <span class="price-tag">$59.99</span>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://forza.net/horizon" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Forza Horizon 5" onclick="addCardToCart(this)">Add to Cart</button>
+                        <button class="wish-btn" data-wish-game="Forza Horizon 5" onclick="toggleCardWishlist(this)" title="Add to Wishlist">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ================= NEWS PAGE ================= -->
+<section id="page-news" class="page-section">
+    <h2 class="section-title">Latest Gaming News</h2>
+    <div class="games">
+        <div class="card">
+            <img
+                src="https://media-rockstargames-com.akamaized.net/mfe6/prod/__common/img/71d4d17edcd49703a5ea446cc0e588e6.jpg"
+                alt="Grand Theft Auto VI News"
+                onerror="setFallbackImage(this, 'VICE CITY', '#ff2d95', '#1b1464', 'BREAKING NEWS')">
+            <div class="card-body">
+                <div>
+                    <span class="tag">Patch & Release</span>
+                    <h3>Grand Theft Auto VI Day-One Features Detailed</h3>
+                    <p>Explore dynamic weather systems, expanded co-op heists, and next-gen vehicle physics across Leonida.</p>
+                </div>
+                <button class="news-btn" onclick="showToast('Full article opened in reader mode!')">Read Full Story</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <img
+                src="https://stanforddaily.com/wp-content/uploads/2020/08/image-2.png"
+                alt="Valorant Esports Championship"
+                onerror="setFallbackImage(this, 'MASTERS 2026', '#ff4655', '#0f1923', 'ESPORTS')">
+            <div class="card-body">
+                <div>
+                    <span class="tag">Esports</span>
+                    <h3>Valorant Champions Tour Finals Break Viewership Records</h3>
+                    <p>Over 2.4 million concurrent viewers tuned in for the five-map overtime thriller this weekend.</p>
+                </div>
+                <button class="news-btn" onclick="showToast('Full article opened in reader mode!')">Read Full Story</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <img
+                src="https://image.api.playstation.com/vulcan/ap/rnd/202407/0401/670c294ded3baf4fa11068db2ec6758c63f7daeb266a35a1.png"
+                alt="Minecraft Expansion Update"
+                onerror="setFallbackImage(this, 'BIOME UPDATE', '#2e7d32', '#0d47a1', 'UPDATE')">
+            <div class="card-body">
+                <div>
+                    <span class="tag">Expansion</span>
+                    <h3>Minecraft Introduces Deep Sky Dimensions & Redstone Overhaul</h3>
+                    <p>Builders can now craft floating islands with zero-gravity blocks and wireless signal transmitters.</p>
+                </div>
+                <button class="news-btn" onclick="showToast('Full article opened in reader mode!')">Read Full Story</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= GALLERY PAGE ================= -->
+<section id="page-gallery" class="page-section">
+    <h2 class="section-title">Featured Screenshots & Art</h2>
+    <div class="gallery-grid">
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="https://media-rockstargames-com.akamaized.net/mfe6/prod/__common/img/71d4d17edcd49703a5ea446cc0e588e6.jpg" alt="Vice City Sunset" onerror="setFallbackImage(this, 'VICE CITY SUNSET', '#ff2d95', '#ff8c00', '4K CAPTURE')">
+            <div class="gallery-caption">Vice City Neon Strip — Grand Theft Auto VI</div>
+        </div>
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg" alt="The Lands Between" onerror="setFallbackImage(this, 'ERDTREE', '#8d6e63', '#212121', 'CONCEPT ART')">
+            <div class="gallery-caption">Shadow of the Erdtree — Elden Ring</div>
+        </div>
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg" alt="Horizon Festival" onerror="setFallbackImage(this, 'HORIZON MEXICO', '#ff6f00', '#ad1457', 'PHOTO MODE')">
+            <div class="gallery-caption">Guanajuato Street Sprint — Forza Horizon 5</div>
+        </div>
+        <div class="gallery-item" onclick="openLightbox(this)">
+            <img src="https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93" alt="Fortnite Battle Royale" onerror="setFallbackImage(this, 'ZERO BUILD', '#6a11cb', '#2575fc', 'KEY ART')">
+            <div class="gallery-caption">Chapter Finale Arena — Fortnite</div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= TOP GAMES PAGE ================= -->
+<section id="page-top" class="page-section">
+    <h2 class="section-title">Top Played This Week</h2>
+    <div class="leaderboard">
+        <div class="rank-row">
+            <div class="rank-left">
+                <div class="rank-num">#1</div>
+                <img src="https://media-rockstargames-com.akamaized.net/mfe6/prod/__common/img/71d4d17edcd49703a5ea446cc0e588e6.jpg" alt="GTA VI" onerror="setFallbackImage(this, 'GTA VI', '#ff2d95', '#ff8c00', '#1')">
+                <div>
+                    <h3>Grand Theft Auto VI</h3>
+                    <div class="rank-meta">1.9M Active Players • Rating 4.9/5 • $69.99</div>
+                </div>
+            </div>
+            <div class="rank-actions">
+                <a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener noreferrer" class="rank-play-btn">Play ↗</a>
+                <button class="rank-btn" onclick="addToCart('Grand Theft Auto VI', 69.99, 'https://media-rockstargames-com.akamaized.net/mfe6/prod/__common/img/71d4d17edcd49703a5ea446cc0e588e6.jpg')">Add to Cart</button>
+                <button class="rank-wish-btn" data-wish-game="Grand Theft Auto VI" onclick="toggleWishlist('Grand Theft Auto VI', 69.99, 'https://media-rockstargames-com.akamaized.net/mfe6/prod/__common/img/71d4d17edcd49703a5ea446cc0e588e6.jpg')">♡</button>
+            </div>
+        </div>
+
+        <div class="rank-row">
+            <div class="rank-left">
+                <div class="rank-num">#2</div>
+                <img src="https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93" alt="Fortnite" onerror="setFallbackImage(this, 'FORTNITE', '#6a11cb', '#2575fc', '#2')">
+                <div>
+                    <h3>Fortnite</h3>
+                    <div class="rank-meta">1.6M Active Players • Rating 4.8/5 • Free</div>
+                </div>
+            </div>
+            <div class="rank-actions">
+                <a href="https://www.fortnite.com/" target="_blank" rel="noopener noreferrer" class="rank-play-btn">Play ↗</a>
+                <button class="rank-btn" onclick="addToCart('Fortnite', 0, 'https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93')">Add to Cart</button>
+                <button class="rank-wish-btn" data-wish-game="Fortnite" onclick="toggleWishlist('Fortnite', 0, 'https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93')">♡</button>
+            </div>
+        </div>
+
+        <div class="rank-row">
+            <div class="rank-left">
+                <div class="rank-num">#3</div>
+                <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg" alt="Elden Ring" onerror="setFallbackImage(this, 'ELDEN RING', '#8d6e63', '#212121', '#3')">
+                <div>
+                    <h3>Elden Ring</h3>
+                    <div class="rank-meta">890K Active Players • Rating 4.9/5 • $59.99</div>
+                </div>
+            </div>
+            <div class="rank-actions">
+                <a href="https://en.bandainamcoent.eu/elden-ring/elden-ring" target="_blank" rel="noopener noreferrer" class="rank-play-btn">Play ↗</a>
+                <button class="rank-btn" onclick="addToCart('Elden Ring', 59.99, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg')">Add to Cart</button>
+                <button class="rank-wish-btn" data-wish-game="Elden Ring" onclick="toggleWishlist('Elden Ring', 59.99, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg')">♡</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= ABOUT US PAGE ================= -->
+<section id="page-about" class="page-section">
+    <h2 class="section-title">About GAME Z</h2>
+    <div class="about-container">
+        <div class="about-box">
+            <h3>Our Mission</h3>
+            <p>GAME Z is built by gamers for gamers. We curate blockbuster releases, indie gems, and competitive esports titles with instant cloud library access and zero launcher bloat.</p>
+            <p>Join millions of players tracking deals, sharing captures, and teaming up across every platform.</p>
+        </div>
+
+        <div class="about-box">
+            <h3>Contact Support</h3>
+            <form class="about-form" onsubmit="event.preventDefault(); showToast('Support ticket submitted! We will reply shortly.'); this.reset();">
+                <input type="text" placeholder="Your GamerTag or Name" required>
+                <input type="email" placeholder="Email Address" required>
+                <textarea rows="4" placeholder="How can we help?" required></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ================= DEALS PAGE ================= -->
+<section id="page-deals" class="page-section">
+    <div class="deal-banner">
+        <div>
+            <h2>Weekend Flash Sale — Up to 60% Off!</h2>
+            <p>Use the promo code at checkout for an extra 20% off your entire cart.</p>
+        </div>
+        <div class="promo-box">
+            <span class="promo-code" id="promoCodeText">GAMEZ20</span>
+            <button class="promo-apply-btn" onclick="applyPromoCode()">Apply 20% Off</button>
+        </div>
+    </div>
+
+    <div class="games">
+        <div class="card" data-game="Elden Ring" data-price="35.99">
+            <span class="discount-badge">-40%</span>
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg" alt="Elden Ring" onerror="setFallbackImage(this, 'ELDEN RING', '#8d6e63', '#212121', '-40% DEAL')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Action RPG</div>
+                    <div class="card-title-row">
+                        <h3>Elden Ring</h3>
+                        <div><span class="old-price">$59.99</span><span class="price-tag">$35.99</span></div>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://en.bandainamcoent.eu/elden-ring/elden-ring" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Elden Ring" onclick="addCardToCart(this)">Add Deal to Cart</button>
+                        <button class="wish-btn" data-wish-game="Elden Ring" onclick="toggleCardWishlist(this)">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-game="Forza Horizon 5" data-price="29.99">
+            <span class="discount-badge">-50%</span>
+            <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg" alt="Forza Horizon 5" onerror="setFallbackImage(this, 'FORZA HORIZON 5', '#ff6f00', '#ad1457', '-50% DEAL')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Open World Racing</div>
+                    <div class="card-title-row">
+                        <h3>Forza Horizon 5</h3>
+                        <div><span class="old-price">$59.99</span><span class="price-tag">$29.99</span></div>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://forza.net/horizon" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Forza Horizon 5" onclick="addCardToCart(this)">Add Deal to Cart</button>
+                        <button class="wish-btn" data-wish-game="Forza Horizon 5" onclick="toggleCardWishlist(this)">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-game="Grand Theft Auto V" data-price="14.99">
+            <span class="discount-badge">-50%</span>
+            <img src="https://media.rockstargames.com/rockstargames/img/global/news/upload/actual_1364906194.jpg" alt="GTA V" onerror="setFallbackImage(this, 'GTA V', '#f57f17', '#1b5e20', '-50% DEAL')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">Open World • Action</div>
+                    <div class="card-title-row">
+                        <h3>Grand Theft Auto V</h3>
+                        <div><span class="old-price">$29.99</span><span class="price-tag">$14.99</span></div>
+                    </div>
+                </div>
+                <div class="card-footer-btns">
+                    <a href="https://www.rockstargames.com/gta-v" target="_blank" rel="noopener noreferrer" class="card-play-btn">Play ↗</a>
+                    <div class="card-actions">
+                        <button class="cart-btn" data-cart-game="Grand Theft Auto V" onclick="addCardToCart(this)">Add Deal to Cart</button>
+                        <button class="wish-btn" data-wish-game="Grand Theft Auto V" onclick="toggleCardWishlist(this)">♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= LIBRARY PAGE ================= -->
+<section id="page-library" class="page-section">
+    <h2 class="section-title">My Game Library</h2>
+    <div class="games" id="libraryContainer">
+        <!-- Rendered dynamically via JS -->
+    </div>
+</section>
+
+<!-- ================= COMMUNITY PAGE ================= -->
+<section id="page-community" class="page-section">
+    <h2 class="section-title">Community Hub</h2>
+    <div class="community-layout">
+        <div class="community-box">
+            <h3>Player Discussions</h3>
+            <div class="post-composer">
+                <input type="text" id="postAuthorInput" placeholder="Your GamerTag (optional)">
+                <textarea id="postTextInput" rows="3" placeholder="Share a tip, LFG squad invite, or review..."></textarea>
+                <button onclick="addCommunityPost()">Post to Hub</button>
+            </div>
+
+            <div id="communityFeed">
+                <div class="post-item">
+                    <div>
+                        <div class="post-author">@NightRunner99 • 12m ago</div>
+                        <div class="post-text">Anyone down for ranked Valorant or Fortnite Zero Build squads tonight? Drop your tags!</div>
+                    </div>
+                    <button class="upvote-btn" onclick="toggleUpvote(this)">▲ <span>24</span></button>
+                </div>
+                <div class="post-item">
+                    <div>
+                        <div class="post-author">@TarnishedLord • 1h ago</div>
+                        <div class="post-text">Just beat the final boss in Elden Ring with zero summons. Hands are still shaking!</div>
+                    </div>
+                    <button class="upvote-btn" onclick="toggleUpvote(this)">▲ <span>58</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="community-box">
+            <h3>Weekly Community Poll</h3>
+            <p style="color:#aaa; font-size:14px; margin-bottom:15px;">Which game are you playing most this weekend?</p>
+            <div id="pollContainer">
+                <div class="poll-option" onclick="votePoll(0)">
+                    <div class="poll-option-header"><span>Grand Theft Auto VI</span><span class="poll-pct">48%</span></div>
+                    <div class="poll-bar"><div class="poll-fill" style="width:48%"></div></div>
+                </div>
+                <div class="poll-option" onclick="votePoll(1)">
+                    <div class="poll-option-header"><span>Fortnite</span><span class="poll-pct">27%</span></div>
+                    <div class="poll-bar"><div class="poll-fill" style="width:27%"></div></div>
+                </div>
+                <div class="poll-option" onclick="votePoll(2)">
+                    <div class="poll-option-header"><span>Elden Ring</span><span class="poll-pct">15%</span></div>
+                    <div class="poll-bar"><div class="poll-fill" style="width:15%"></div></div>
+                </div>
+                <div class="poll-option" onclick="votePoll(3)">
+                    <div class="poll-option-header"><span>Minecraft</span><span class="poll-pct">10%</span></div>
+                    <div class="poll-bar"><div class="poll-fill" style="width:10%"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FOOTER & SOCIALS ================= -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>GAME Z</h3>
+            <p>Follow us for drops, giveaways, and live tournaments.</p>
+        </div>
+
+        <div class="social-links">
+            <!-- X (Twitter) -->
+            <a href="https://x.com/yourhandle" target="_blank" rel="noopener noreferrer" class="social-btn x" aria-label="X">
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                X
+            </a>
+
+            <!-- Instagram -->
+            <a href="https://instagram.com/yourhandle" target="_blank" rel="noopener noreferrer" class="social-btn instagram" aria-label="Instagram">
+                <svg viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 2A3.75 3.75 0 0 0 4 7.75v8.5A3.75 3.75 0 0 0 7.75 20h8.5A3.75 3.75 0 0 0 20 16.25v-8.5A3.75 3.75 0 0 0 16.25 4h-8.5zm4.25 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.25-2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"/></svg>
+                Instagram
+            </a>
+
+            <!-- Discord -->
+            <a href="https://discord.gg/yourinvite" target="_blank" rel="noopener noreferrer" class="social-btn discord" aria-label="Discord">
+                <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                Discord
+            </a>
+
+            <!-- Twitch -->
+            <a href="https://twitch.tv/yourchannel" target="_blank" rel="noopener noreferrer" class="social-btn twitch" aria-label="Twitch">
+                <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+                Twitch
+            </a>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        &copy; 2026 GAME Z. All rights reserved.
+    </div>
+</footer>
+
+<!-- ================= MODALS ================= -->
+<!-- Sign In Modal -->
+<div class="modal-backdrop" id="signInModal" onclick="closeModalOnBackdrop(event, 'signInModal')">
+    <div class="modal-box">
+        <button class="close-modal" onclick="closeModal('signInModal')">&times;</button>
+        <h2>Sign In to GAME Z</h2>
+        <form onsubmit="handleSignIn(event)">
+            <input type="text" id="gamerTagInput" placeholder="GamerTag" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit" class="submit-btn">Sign In</button>
+        </form>
+    </div>
+</div>
+
+<!-- Shopping Cart Modal -->
+<div class="modal-backdrop" id="cartModal" onclick="closeModalOnBackdrop(event, 'cartModal')">
+    <div class="modal-box wide-modal">
+        <button class="close-modal" onclick="closeModal('cartModal')">&times;</button>
+        <h2>Your Cart</h2>
+        <div class="drawer-list" id="cartItemsList"></div>
+        <div class="cart-summary" id="cartSummaryBox">
+            <div class="cart-total-row">
+                <span>Total:</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <div class="cart-footer-btns">
+                <button class="clear-btn" onclick="clearCart()">Clear</button>
+                <button class="submit-btn" onclick="checkoutCart()">Checkout & Add to Library</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Wishlist Modal -->
+<div class="modal-backdrop" id="wishlistModal" onclick="closeModalOnBackdrop(event, 'wishlistModal')">
+    <div class="modal-box wide-modal">
+        <button class="close-modal" onclick="closeModal('wishlistModal')">&times;</button>
+        <h2>Your Wishlist</h2>
+        <div class="drawer-list" id="wishlistItemsList"></div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="modal-backdrop" id="lightboxModal" onclick="closeModal('lightboxModal')">
+    <img id="lightboxImg" src="" alt="Preview">
+</div>
+
+<!-- Toast & Theme Toggle -->
+<div class="toast" id="toast"></div>
+<button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode">🌓</button>
+
+<script>
+let cart = [];
+let wishlist = [];
+let library = [
+    {
+        name: "Fortnite",
+        genre: "Battle Royale",
+        img: "https://cdn1.epicgames.com/offer/fn/FNBR_43-00_MSEE_KeyArt_FN_Logo_EGS_Launcher_Blade_2560x1440_2560x1440-b575b2bd2d0d4892b520b4262617de93",
+        installed: true
+    }
+];
+let promoDiscount = 0;
+let pollVotes = [48, 27, 15, 10];
+
+// Page Navigation
+function openPage(pageId) {
+    document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(btn => btn.classList.remove('active'));
+
+    const target = document.getElementById('page-' + pageId);
+    const navBtn = document.getElementById('nav-' + pageId);
+    if (target) target.classList.add('active');
+    if (navBtn) navBtn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Toast Notification
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+// Search Filter
+document.getElementById('searchInput').addEventListener('input', function () {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('#gameContainer .card').forEach(card => {
+        const title = (card.dataset.game || '').toLowerCase();
+        card.style.display = title.includes(q) ? 'flex' : 'none';
+    });
+});
+
+// Category Filter
+function filterCategory(category, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('#gameContainer .card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Cart Functions
+function addCardToCart(btn) {
+    const card = btn.closest('.card');
+    const name = card.dataset.game;
+    const price = parseFloat(card.dataset.price);
+    const img = card.querySelector('img').src;
+    addToCart(name, price, img);
+}
+
+function addToCart(name, price, img) {
+    if (cart.some(item => item.name === name)) {
+        showToast(`${name} is already in your cart!`);
+        return;
+    }
+    cart.push({ name, price, img });
+    updateBadgesAndButtons();
+    showToast(`Added ${name} to cart!`);
+}
+
+function removeFromCart(name) {
+    cart = cart.filter(item => item.name !== name);
+    updateBadgesAndButtons();
+    renderCartModal();
+}
+
+function clearCart() {
+    cart = [];
+    promoDiscount = 0;
+    updateBadgesAndButtons();
+    renderCartModal();
+}
+
+function applyPromoCode() {
+    promoDiscount = 0.20;
+    showToast('Promo code GAMEZ20 applied (20% off)!');
+    renderCartModal();
+}
+
+function checkoutCart() {
+    if (!cart.length) return;
+    cart.forEach(item => {
+        if (!library.some(g => g.name === item.name)) {
+            library.push({
+                name: item.name,
+                genre: "Standard Edition",
+                img: item.img,
+                installed: false
+            });
+        }
+    });
+    const count = cart.length;
+    cart = [];
+    promoDiscount = 0;
+    updateBadgesAndButtons();
+    renderLibrary();
+    closeModal('cartModal');
+    showToast(`Purchased ${count} game(s)! Added to your Library.`);
+    openPage('library');
+}
+
+// Wishlist Functions
+function toggleCardWishlist(btn) {
+    const card = btn.closest('.card');
+    const name = card.dataset.game;
+    const price = parseFloat(card.dataset.price);
+    const img = card.querySelector('img').src;
+    toggleWishlist(name, price, img);
+}
+
+function toggleWishlist(name, price, img) {
+    const idx = wishlist.findIndex(item => item.name === name);
+    if (idx > -1) {
+        wishlist.splice(idx, 1);
+        showToast(`Removed ${name} from wishlist`);
+    } else {
+        wishlist.push({ name, price, img });
+        showToast(`Saved ${name} to wishlist ♥`);
+    }
+    updateBadgesAndButtons();
+    renderWishlistModal();
+}
+
+function moveWishlistToCart(name) {
+    const item = wishlist.find(i => i.name === name);
+    if (!item) return;
+    wishlist = wishlist.filter(i => i.name !== name);
+    addToCart(item.name, item.price, item.img);
+    renderWishlistModal();
+}
+
+// Sync UI Badges & Card Button States
+function updateBadgesAndButtons() {
+    document.getElementById('cartCount').textContent = cart.length;
+    document.getElementById('wishlistCount').textContent = wishlist.length;
+    document.getElementById('libraryCount').textContent = library.length;
+
+    document.querySelectorAll('[data-cart-game]').forEach(btn => {
+        const inCart = cart.some(i => i.name === btn.dataset.cartGame);
+        btn.classList.toggle('in-cart', inCart);
+        btn.textContent = inCart ? 'In Cart ✓' : 'Add to Cart';
+    });
+
+    document.querySelectorAll('[data-wish-game]').forEach(btn => {
+        const inWish = wishlist.some(i => i.name === btn.dataset.wishGame);
+        btn.classList.toggle('active', inWish);
+        btn.textContent = inWish ? '♥' : '♡';
+    });
+}
+
+// Modals
+function openSignInModal() {
+    document.getElementById('signInModal').classList.add('open');
+}
+
+function handleSignIn(e) {
+    e.preventDefault();
+    const tag = document.getElementById('gamerTagInput').value.trim();
+    if (tag) {
+        document.getElementById('signBtn').textContent = tag;
+        closeModal('signInModal');
+        showToast(`Welcome back, ${tag}!`);
+    }
+}
+
+function openCartModal() {
+    renderCartModal();
+    document.getElementById('cartModal').classList.add('open');
+}
+
+function renderCartModal() {
+    const list = document.getElementById('cartItemsList');
+    const summary = document.getElementById('cartSummaryBox');
+    if (!cart.length) {
+        list.innerHTML = '<div class="empty-msg">Your cart is currently empty.</div>';
+        summary.style.display = 'none';
+        return;
+    }
+    summary.style.display = 'flex';
+    list.innerHTML = cart.map(item => `
+        <div class="drawer-item">
+            <div class="drawer-item-info">
+                <img src="${item.img}" alt="${item.name}" onerror="setFallbackImage(this, '${item.name}', '#28a7ff', '#1b1464', 'GAME')">
+                <div>
+                    <h4>${item.name}</h4>
+                    <span>${item.price === 0 ? 'Free' : '$' + item.price.toFixed(2)}</span>
+                </div>
+            </div>
+            <button class="mini-btn remove-btn" onclick="removeFromCart('${item.name.replace(/'/g, "\\'")}')">Remove</button>
+        </div>
+    `).join('');
+
+    const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+    const finalTotal = subtotal * (1 - promoDiscount);
+    document.getElementById('cartTotal').textContent = promoDiscount > 0
+        ? `$${finalTotal.toFixed(2)} (20% Off)`
+        : `$${finalTotal.toFixed(2)}`;
+}
+
+function openWishlistModal() {
+    renderWishlistModal();
+    document.getElementById('wishlistModal').classList.add('open');
+}
+
+function renderWishlistModal() {
+    const list = document.getElementById('wishlistItemsList');
+    if (!wishlist.length) {
+        list.innerHTML = '<div class="empty-msg">No games in your wishlist yet.</div>';
+        return;
+    }
+    list.innerHTML = wishlist.map(item => `
+        <div class="drawer-item">
+            <div class="drawer-item-info">
+                <img src="${item.img}" alt="${item.name}" onerror="setFallbackImage(this, '${item.name}', '#ff4757', '#1b1464', 'WISHLIST')">
+                <div>
+                    <h4>${item.name}</h4>
+                    <span>${item.price === 0 ? 'Free' : '$' + item.price.toFixed(2)}</span>
+                </div>
+            </div>
+            <div class="drawer-item-btns">
+                <button class="mini-btn move-btn" onclick="moveWishlistToCart('${item.name.replace(/'/g, "\\'")}')">+ Cart</button>
+                <button class="mini-btn remove-btn" onclick="toggleWishlist('${item.name.replace(/'/g, "\\'")}', ${item.price}, '${item.img}')">✕</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openLightbox(el) {
+    const src = el.querySelector('img').src;
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxModal').classList.add('open');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+}
+
+function closeModalOnBackdrop(e, id) {
+    if (e.target.id === id) closeModal(id);
+}
+
+// Library Rendering & Install Simulation
+function renderLibrary() {
+    const container = document.getElementById('libraryContainer');
+    container.innerHTML = library.map((game, idx) => `
+        <div class="card">
+            <img src="${game.img}" alt="${game.name}" onerror="setFallbackImage(this, '${game.name}', '#28a7ff', '#111', 'OWNED')">
+            <div class="card-body">
+                <div>
+                    <div class="genre-label">${game.genre}</div>
+                    <div class="card-title-row">
+                        <h3>${game.name}</h3>
+                        <span class="price-tag">${game.installed ? 'Ready' : 'Not Installed'}</span>
+                    </div>
+                    <div class="install-bar-wrap" id="bar-wrap-${idx}">
+                        <div class="install-bar-fill" id="bar-fill-${idx}"></div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="cart-btn ${game.installed ? 'in-cart' : ''}" id="lib-btn-${idx}" onclick="handleLibraryAction(${idx})">
+                        ${game.installed ? 'Play Now' : 'Install Game'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function handleLibraryAction(idx) {
+    const game = library[idx];
+    if (game.installed) {
+        showToast(`Launching ${game.name}...`);
+        return;
+    }
+    const wrap = document.getElementById(`bar-wrap-${idx}`);
+    const fill = document.getElementById(`bar-fill-${idx}`);
+    const btn = document.getElementById(`lib-btn-${idx}`);
+    wrap.style.display = 'block';
+    btn.disabled = true;
+    btn.textContent = 'Installing...';
+
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += 20;
+        fill.style.width = progress + '%';
+        if (progress >= 100) {
+            clearInterval(interval);
+            game.installed = true;
+            renderLibrary();
+            showToast(`${game.name} finished installing!`);
+        }
+    }, 250);
+}
+
+// Community Posts & Poll
+function addCommunityPost() {
+    const authorInput = document.getElementById('postAuthorInput');
+    const textInput = document.getElementById('postTextInput');
+    const text = textInput.value.trim();
+    if (!text) return;
+
+    const author = authorInput.value.trim() || 'GuestGamer';
+    const feed = document.getElementById('communityFeed');
+    const item = document.createElement('div');
+    item.className = 'post-item';
+    item.innerHTML = `
+        <div>
+            <div class="post-author">@${author} • Just now</div>
+            <div class="post-text"></div>
+        </div>
+        <button class="upvote-btn" onclick="toggleUpvote(this)">▲ <span>1</span></button>
+    `;
+    item.querySelector('.post-text').textContent = text;
+    feed.prepend(item);
+    textInput.value = '';
+    showToast('Posted to Community Hub!');
+}
+
+function toggleUpvote(btn) {
+    const span = btn.querySelector('span');
+    let count = parseInt(span.textContent, 10);
+    if (btn.classList.toggle('voted')) {
+        span.textContent = count + 1;
+    } else {
+        span.textContent = count - 1;
+    }
+}
+
+function votePoll(index) {
+    pollVotes[index] += 5;
+    const total = pollVotes.reduce((a, b) => a + b, 0);
+    const options = document.querySelectorAll('#pollContainer .poll-option');
+    options.forEach((opt, i) => {
+        const pct = Math.round((pollVotes[i] / total) * 100);
+        opt.querySelector('.poll-pct').textContent = pct + '%';
+        opt.querySelector('.poll-fill').style.width = pct + '%';
+    });
+    showToast('Vote recorded!');
+}
+
+// Theme Toggle
+function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+}
+
+// Initial Render
+renderLibrary();
+</script>
+
+</body>
+</html>
